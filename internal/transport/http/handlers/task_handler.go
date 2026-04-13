@@ -27,10 +27,17 @@ func (h *TaskHandler) Create(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 
+	// Пробрасываем все новые поля в Usecase
 	created, err := h.usecase.Create(r.Context(), taskusecase.CreateInput{
-		Title:       req.Title,
-		Description: req.Description,
-		Status:      req.Status,
+		Title:          req.Title,
+		Description:    req.Description,
+		Status:         req.Status,
+		RecurrenceType: req.RecurrenceType,
+		Interval:       req.Interval,
+		DayOfMonth:     req.DayOfMonth,
+		SpecificDates:  req.SpecificDates,
+		Parity:         req.Parity,
+		ScheduledFor:   req.ScheduledFor,
 	})
 	if err != nil {
 		writeUsecaseError(w, err)
@@ -38,22 +45,6 @@ func (h *TaskHandler) Create(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusCreated, newTaskDTO(created))
-}
-
-func (h *TaskHandler) GetByID(w http.ResponseWriter, r *http.Request) {
-	id, err := getIDFromRequest(r)
-	if err != nil {
-		writeError(w, http.StatusBadRequest, err)
-		return
-	}
-
-	task, err := h.usecase.GetByID(r.Context(), id)
-	if err != nil {
-		writeUsecaseError(w, err)
-		return
-	}
-
-	writeJSON(w, http.StatusOK, newTaskDTO(task))
 }
 
 func (h *TaskHandler) Update(w http.ResponseWriter, r *http.Request) {
@@ -70,9 +61,15 @@ func (h *TaskHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	updated, err := h.usecase.Update(r.Context(), id, taskusecase.UpdateInput{
-		Title:       req.Title,
-		Description: req.Description,
-		Status:      req.Status,
+		Title:          req.Title,
+		Description:    req.Description,
+		Status:         req.Status,
+		RecurrenceType: req.RecurrenceType,
+		Interval:       req.Interval,
+		DayOfMonth:     req.DayOfMonth,
+		SpecificDates:  req.SpecificDates,
+		Parity:         req.Parity,
+		ScheduledFor:   req.ScheduledFor,
 	})
 	if err != nil {
 		writeUsecaseError(w, err)
@@ -80,6 +77,24 @@ func (h *TaskHandler) Update(w http.ResponseWriter, r *http.Request) {
 	}
 
 	writeJSON(w, http.StatusOK, newTaskDTO(updated))
+}
+
+// --- Остальные методы оставляем без изменений ---
+
+func (h *TaskHandler) GetByID(w http.ResponseWriter, r *http.Request) {
+	id, err := getIDFromRequest(r)
+	if err != nil {
+		writeError(w, http.StatusBadRequest, err)
+		return
+	}
+
+	task, err := h.usecase.GetByID(r.Context(), id)
+	if err != nil {
+		writeUsecaseError(w, err)
+		return
+	}
+
+	writeJSON(w, http.StatusOK, newTaskDTO(task))
 }
 
 func (h *TaskHandler) Delete(w http.ResponseWriter, r *http.Request) {

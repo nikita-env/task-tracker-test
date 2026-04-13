@@ -2,6 +2,7 @@ package task
 
 import (
 	"context"
+	"time"
 
 	taskdomain "example.com/taskservice/internal/domain/task"
 )
@@ -26,10 +27,26 @@ type CreateInput struct {
 	Title       string
 	Description string
 	Status      taskdomain.Status
+
+	// Поля для периодичности
+	RecurrenceType taskdomain.RecurrenceType
+	Interval       *int
+	DayOfMonth     *int
+	SpecificDates  []string
+	Parity         string
+	ScheduledFor   time.Time
 }
 
 type UpdateInput struct {
 	Title       string
 	Description string
 	Status      taskdomain.Status
+
+	// Поля для периодичности (чтобы можно было редактировать настройки)
+	RecurrenceType taskdomain.RecurrenceType
+	Interval       *int
+	DayOfMonth     *int
+	SpecificDates  []string
+	Parity         string
+	ScheduledFor   time.Time
 }
